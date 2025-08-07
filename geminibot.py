@@ -67,7 +67,7 @@ st.markdown("""
 # Sidebar Navigation
 st.sidebar.image("https://naf.org/wp-content/uploads/2024/04/incedo-logo-01.png", width=100)  # Adjust width as needed
 st.sidebar.title("Main Menu")
-page = st.sidebar.radio("", ["Research based First Draft", "Querying Engine"])
+page = st.sidebar.radio("", ["Research based First Draft", "Querying Engine", "Pharma Insights Chatbot"])
 
 if page == "Research based First Draft":
     # Pharma Society Q&A Generator Section
@@ -531,3 +531,93 @@ elif page == "Querying Engine":
                 )
         st.markdown('</div>', unsafe_allow_html=True)
         st.page_link("https://lookerstudio.google.com/reporting/1d479466-dbf2-4050-9f01-06b79437c30c/page/page_12345/edit", label="Link to Dashboard", icon="📊")
+
+# Main chatbot page
+elif page == "Pharma Insights Chatbot":
+
+    # Chat response from Gemini
+    def get_gemini_response(prompt):
+        try:
+            model = genai.GenerativeModel('gemini-2.0-flash')
+            response = model.generate_content(prompt)
+            return response.text.strip()
+        except Exception as e:
+            return f"Error: {e}"
+
+    st.markdown('<div class="main-header">💬 Pharma Insights Chatbot </div>', unsafe_allow_html=True)
+    st.markdown('💡 This app features a chatbot powered by Gemini for answering society-related queries.', unsafe_allow_html=True)
+    
+    # Predefined Prompt Buttons
+    st.markdown('<div class="prompt-buttons">', unsafe_allow_html=True)
+    cols = st.columns(3)
+    
+    prompt = None
+    
+    with cols[0]:
+        if st.button("What are the top 10 oncology societies in California actively supporting clinical trials and research initiatives?"):
+            prompt = "What are the top 10 oncology societies in California actively supporting clinical trials and research initiatives?"
+    with cols[1]:
+        if st.button("Which Oncology Society in the World has the largest membership network and reach?"):
+            prompt = "Which Oncology Society in the World has the largest membership network and reach?"
+    with cols[2]:
+        if st.button("Which Oncology Societies in California collaborate with pharmaceutical companies for drug development initiatives?"):
+            prompt = "Which Oncology Societies in California collaborate with pharmaceutical companies for drug development initiatives?"
+
+    cols = st.columns(3)
+    with cols[0]:
+        if st.button("List the Oncology Societies in California that offer leadership opportunities for healthcare professionals."):
+            prompt = "List the Oncology Societies in California that offer leadership opportunities for healthcare professionals."
+    with cols[1]:
+        if st.button("Which Oncology Societies in California are most active in influencing state healthcare policies?"):
+            prompt = "Which Oncology Societies in California are most active in influencing state healthcare policies?"
+    with cols[2]:
+        if st.button("Identify oncology societies in California that provide resources or support for community-based oncology practices."):
+            prompt = "Identify oncology societies in California that provide resources or support for community-based oncology practices."
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    # Chat input
+    user_input = st.chat_input("Ask a question or select a prompt...")
+
+    if "messages" not in st.session_state:
+        st.session_state["messages"] = [{"role": "assistant", "content": "How can I assist you today?"}]
+    
+    if prompt or user_input:
+        user_message = prompt if prompt else user_input
+        st.session_state["messages"].append({"role": "user", "content": user_message})
+        
+        with st.spinner("Generating response..."):
+            bot_reply = get_gemini_response(user_message)
+            st.session_state["messages"].append({"role": "assistant", "content": bot_reply})
+    
+    # Show chat history
+    for msg in st.session_state["messages"]:
+        if msg["role"] == "user":
+            st.chat_message("user").write(msg["content"])
+        elif msg["role"] == "assistant":
+            st.chat_message("assistant").write(msg["content"])
+
+# Society lists and questions
+all_societies = [
+    "FLASCO (Florida Society of Clinical Oncology)", 
+    "GASCO (Georgia Society of Clinical Oncology)",
+    "PSOH (Pennsylvania Society of Oncology and Hematology)",
+    "WVOS (West Virginia Oncology Society)",
+    "DSCO (Delaware Society of Clinical Oncology)",
+    "OSNJ (Oncology Society of New Jersey)",
+    "ESHOS (Empire State Hematology Oncology Society)"
+]
+
+new_societies = [""] + all_societies
+
+questions = [
+    "What is the membership count for society_name? Respond with one word (number) only. That should just be an integer nothing like approx or members just a number.",
+    "Does society_name encompasses community sites? Respond one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Is society_name influential on state or local policy? Respond one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Does society_name provide engagement opportunity with leadership? Respond one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Does society_name provide support for clinical trial recruitment? Respond one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Does society_name provide engagement opportunity with payors? Respond one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Does society_name include area experts on its board? Respond one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Is society_name involved in therapeutic research collaborations? Respond one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Does society_name include top therapeutic area experts on its board? Respond with one word ('yes' or 'no') only plus provide a justification for the answer also after a comma.",
+    "Name the Region where the society_name is from? Just name the Region in word for the answer."
+]
